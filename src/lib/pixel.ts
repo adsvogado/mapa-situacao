@@ -1,25 +1,22 @@
 declare global {
   interface Window {
-    fbq?: (...args: unknown[]) => void
+    dataLayer?: Record<string, unknown>[]
   }
+}
+
+function push(event: string, extra?: Record<string, unknown>) {
+  window.dataLayer = window.dataLayer || []
+  window.dataLayer.push({ event, ...extra })
 }
 
 export function trackCustom(eventName: string): void {
   if (typeof window === 'undefined') return
-  if (typeof window.fbq === 'function') {
-    window.fbq('trackCustom', eventName)
-  } else {
-    console.info('[pixel] evento custom (fbq indisponível):', eventName)
-  }
+  push(eventName)
 }
 
 export function trackStandard(eventName: string): void {
   if (typeof window === 'undefined') return
-  if (typeof window.fbq === 'function') {
-    window.fbq('track', eventName)
-  } else {
-    console.info('[pixel] evento padrão (fbq indisponível):', eventName)
-  }
+  push(eventName)
 }
 
 export {}
